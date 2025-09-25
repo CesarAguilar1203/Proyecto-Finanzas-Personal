@@ -15,7 +15,8 @@ class AgregarRecordatorioScreen extends StatefulWidget {
 
 class _AgregarRecordatorioScreenState extends State<AgregarRecordatorioScreen> {
   final _formKey = GlobalKey<FormState>();
-  final FinanzasService _service = FinanzasService(); // Usar la instancia singleton
+  final FinanzasService _service =
+      FinanzasService(); // Usar la instancia singleton
 
   late TextEditingController _tituloController;
   late TextEditingController _descripcionController;
@@ -379,7 +380,7 @@ class _AgregarRecordatorioScreenState extends State<AgregarRecordatorioScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        
+
         Navigator.pop(context, true); // Retornar true para indicar éxito
       } else {
         // Crear nuevo recordatorio
@@ -403,7 +404,7 @@ class _AgregarRecordatorioScreenState extends State<AgregarRecordatorioScreen> {
             backgroundColor: Colors.green,
           ),
         );
-        
+
         Navigator.pop(context, true); // Retornar true para indicar éxito
       }
     } catch (e) {

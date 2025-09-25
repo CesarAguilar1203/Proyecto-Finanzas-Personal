@@ -110,10 +110,8 @@ class FinanzasService {
         // Para crédito: sumar el gasto (porque aumenta la deuda)
         nuevoSaldo = tarjeta.saldoActual + gasto.monto;
       }
-      
-      final tarjetaActualizada = tarjeta.copyWith(
-        saldoActual: nuevoSaldo,
-      );
+
+      final tarjetaActualizada = tarjeta.copyWith(saldoActual: nuevoSaldo);
       await actualizarTarjeta(tarjetaActualizada);
     }
   }
@@ -366,14 +364,16 @@ class FinanzasService {
   // Procesar cortes automáticos
   Future<void> _procesarCortesAutomaticos() async {
     final hoy = DateTime.now();
-    
+
     // Generar pagos automáticamente desde tarjetas de crédito
     await _generarPagosDesdeTargetas();
-    
+
     // Procesar cortes de tarjetas
-    for (final tarjeta in _tarjetas.where((t) => t.tipo == TipoTarjeta.credito)) {
+    for (final tarjeta in _tarjetas.where(
+      (t) => t.tipo == TipoTarjeta.credito,
+    )) {
       final fechaCorte = DateTime(hoy.year, hoy.month, tarjeta.diaCorte);
-      
+
       // Si pasó la fecha de corte, generar nuevo período
       if (hoy.isAfter(fechaCorte) && tarjeta.saldoActual > 0) {
         // Aquí se podría resetear o generar nuevo ciclo de pago
@@ -385,38 +385,45 @@ class FinanzasService {
   // Generar pagos automáticamente desde tarjetas de crédito
   Future<void> _generarPagosDesdeTargetas() async {
     final hoy = DateTime.now();
-    
-    for (final tarjeta in _tarjetas.where((t) => t.tipo == TipoTarjeta.credito && t.saldoActual > 0)) {
-      final pagoExistente = _pagos.any((p) => 
-          p.tarjetaAsociadaId == tarjeta.id && 
-          p.fechaVencimiento.month == hoy.month &&
-          p.fechaVencimiento.year == hoy.year &&
-          p.estado == EstadoPago.pendiente
+
+    for (final tarjeta in _tarjetas.where(
+      (t) => t.tipo == TipoTarjeta.credito && t.saldoActual > 0,
+    )) {
+      final pagoExistente = _pagos.any(
+        (p) =>
+            p.tarjetaAsociadaId == tarjeta.id &&
+            p.fechaVencimiento.month == hoy.month &&
+            p.fechaVencimiento.year == hoy.year &&
+            p.estado == EstadoPago.pendiente,
       );
-      
+
       // Solo crear si no existe un pago pendiente para esta tarjeta este mes
       if (!pagoExistente) {
         final fechaVencimiento = DateTime(hoy.year, hoy.month, tarjeta.diaPago);
-        
+
         // Si ya pasó la fecha, programar para el próximo mes
-        final fechaFinal = fechaVencimiento.isBefore(hoy) 
+        final fechaFinal = fechaVencimiento.isBefore(hoy)
             ? DateTime(hoy.year, hoy.month + 1, tarjeta.diaPago)
             : fechaVencimiento;
-            
+
         final nuevoPago = Pago(
           id: 'auto_${tarjeta.id}_${fechaFinal.month}_${fechaFinal.year}',
           nombre: 'Pago ${tarjeta.nombre}',
           descripcion: 'Pago automático de tarjeta ${tarjeta.banco}',
           monto: tarjeta.saldoActual, // El monto actual adeudado
           fechaVencimiento: fechaFinal,
-          fechaCorte: DateTime(fechaFinal.year, fechaFinal.month, tarjeta.diaCorte),
+          fechaCorte: DateTime(
+            fechaFinal.year,
+            fechaFinal.month,
+            tarjeta.diaCorte,
+          ),
           categoria: 'Tarjeta',
           estado: EstadoPago.pendiente,
           tarjetaAsociadaId: tarjeta.id,
           esRecurrente: true,
           diaRecurrencia: tarjeta.diaPago,
         );
-        
+
         _pagos.add(nuevoPago);
       }
     }
@@ -485,7 +492,7 @@ class FinanzasService {
   List<Pago> obtenerProximosPagos() {
     final hoy = DateTime.now();
     final proxima_semana = hoy.add(const Duration(days: 7));
-    
+
     return _pagos.where((pago) {
       return pago.estado == EstadoPago.pendiente &&
           pago.fechaVencimiento.isAfter(hoy) &&
@@ -501,21 +508,25 @@ class FinanzasService {
   }
 
   // MÉTODO PRINCIPAL: Pagar tarjeta automáticamente
-  Future<bool> pagarTarjetaAutomatico(String tarjetaId, {double? montoPago}) async {
+  Future<bool> pagarTarjetaAutomatico(
+    String tarjetaId, {
+    double? montoPago,
+  }) async {
     // Buscar la tarjeta
     final tarjetaIndex = _tarjetas.indexWhere((t) => t.id == tarjetaId);
     if (tarjetaIndex == -1) return false;
-    
+
     final tarjeta = _tarjetas[tarjetaIndex];
     if (tarjeta.tipo != TipoTarjeta.credito) return false;
-    
+
     // Calcular monto a pagar (completo o parcial)
     final montoAPagar = montoPago ?? tarjeta.saldoActual;
-    final espagoCompleto = montoPago == null || montoPago >= tarjeta.saldoActual;
-    
+    final espagoCompleto =
+        montoPago == null || montoPago >= tarjeta.saldoActual;
+
     // Verificar si hay suficiente efectivo disponible
     if (dineroDisponibleDebito < montoAPagar) return false;
-    
+
     // 1. Reducir el saldo de la tarjeta de crédito
     _tarjetas[tarjetaIndex] = Tarjeta(
       id: tarjeta.id,
@@ -528,46 +539,51 @@ class FinanzasService {
       color: tarjeta.color,
       saldoActual: tarjeta.saldoActual - montoAPagar,
     );
-    
+
     // 2. Descontar del efectivo disponible (tarjetas débito)
     await _descontarDeEfectivo(montoAPagar);
-    
+
     // 3. Si es pago completo, eliminar todos los gastos de esta tarjeta
     if (espagoCompleto) {
       await _eliminarGastosTarjeta(tarjetaId);
     }
-    
+
     // 4. Marcar pago como completado si existe
-    final pagoExistente = _pagos.where((p) => 
-        p.tarjetaAsociadaId == tarjetaId && 
-        p.estado == EstadoPago.pendiente
-    ).firstOrNull;
-    
+    final pagoExistente = _pagos
+        .where(
+          (p) =>
+              p.tarjetaAsociadaId == tarjetaId &&
+              p.estado == EstadoPago.pendiente,
+        )
+        .firstOrNull;
+
     if (pagoExistente != null) {
       await actualizarEstadoPago(pagoExistente.id, EstadoPago.pagado);
     }
-    
+
     // 5. Actualizar en base de datos
     await _dbHelper.actualizarTarjeta(_tarjetas[tarjetaIndex]);
-    
+
     return true;
   }
 
   // Descontar dinero del efectivo disponible (tarjetas débito)
   Future<void> _descontarDeEfectivo(double monto) async {
     double montoRestante = monto;
-    
+
     // Descontar proporcionalmente de las tarjetas de débito
-    final tarjetasDebito = _tarjetas.where((t) => t.tipo == TipoTarjeta.debito && t.saldoActual > 0).toList();
-    
+    final tarjetasDebito = _tarjetas
+        .where((t) => t.tipo == TipoTarjeta.debito && t.saldoActual > 0)
+        .toList();
+
     for (int i = 0; i < tarjetasDebito.length && montoRestante > 0; i++) {
       final tarjeta = tarjetasDebito[i];
       final index = _tarjetas.indexWhere((t) => t.id == tarjeta.id);
-      
-      final descuento = montoRestante >= tarjeta.saldoActual 
-          ? tarjeta.saldoActual 
+
+      final descuento = montoRestante >= tarjeta.saldoActual
+          ? tarjeta.saldoActual
           : montoRestante;
-      
+
       _tarjetas[index] = Tarjeta(
         id: tarjeta.id,
         nombre: tarjeta.nombre,
@@ -579,7 +595,7 @@ class FinanzasService {
         color: tarjeta.color,
         saldoActual: tarjeta.saldoActual - descuento,
       );
-      
+
       montoRestante -= descuento;
       await _dbHelper.actualizarTarjeta(_tarjetas[index]);
     }
@@ -588,13 +604,15 @@ class FinanzasService {
   // Método para eliminar todos los gastos de una tarjeta específica
   Future<void> _eliminarGastosTarjeta(String tarjetaId) async {
     // Obtener todos los gastos de esta tarjeta
-    final gastosAEliminar = _gastos.where((gasto) => gasto.tarjetaId == tarjetaId).toList();
-    
+    final gastosAEliminar = _gastos
+        .where((gasto) => gasto.tarjetaId == tarjetaId)
+        .toList();
+
     // Eliminar cada gasto de la base de datos
     for (final gasto in gastosAEliminar) {
       await _dbHelper.eliminarGasto(gasto.id);
     }
-    
+
     // Eliminar de la lista en memoria
     _gastos.removeWhere((gasto) => gasto.tarjetaId == tarjetaId);
   }

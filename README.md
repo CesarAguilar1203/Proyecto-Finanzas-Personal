@@ -5,32 +5,38 @@ Una aplicación completa de gestión financiera desarrollada en Flutter, optimiz
 ## Características Principales
 
 ### 💳 Gestión de Tarjetas
+
 - **Tarjetas de Débito**: Manejo como dinero disponible para pagos y compras
 - **Tarjetas de Crédito**: Control de deudas y límites de crédito
 - **Funciones**: Agregar, editar, eliminar y recargar tarjetas
 
 ### 💰 Control de Gastos
+
 - Registro detallado de gastos con categorías
 - Vinculación automática con tarjetas
 - Eliminación automática de gastos al pagar tarjetas de crédito
 
 ### 📊 Dashboard Inteligente
+
 - Vista general de finanzas personales
 - Separación clara entre dinero disponible (débito) y deudas (crédito)
 - Pull-to-refresh para actualización de datos
 - Scroll infinito para navegación fluida
 
 ### 💸 Sistema de Pagos
+
 - Pagos automáticos entre tarjetas
 - Cálculo inteligente de montos disponibles
 - Lógica de negocio para transacciones seguras
 
 ### 💳 Gestión de Deudas
+
 - Seguimiento de deudas pendientes
 - Control total CRUD (Crear, Leer, Actualizar, Eliminar)
 - Integración con el sistema de pagos
 
 ### 🔔 Recordatorios
+
 - Sistema de recordatorios personalizables
 - Persistencia local en base de datos SQLite
 - Interfaz intuitiva para gestión
@@ -51,17 +57,20 @@ Una aplicación completa de gestión financiera desarrollada en Flutter, optimiz
 ## Instalación
 
 ### Requisitos Previos
+
 - Flutter SDK 3.35.4 o superior
 - Android SDK con nivel de API 24+
 - Dispositivo Android o emulador
 
 ### Instalación desde APK
+
 1. Descarga el APK desde las releases
 2. Habilita "Fuentes desconocidas" en tu dispositivo
 3. Instala el APK
 4. ¡Disfruta de tu app de finanzas!
 
 ### Desarrollo Local
+
 ```bash
 # Clonar repositorio
 git clone [URL_DEL_REPO]
@@ -104,12 +113,14 @@ lib/
 ## Características Técnicas
 
 ### Arquitectura
+
 - **Patrón Singleton** para servicios globales
 - **Programación Asíncrona** con async/await
 - **Gestión de Estado** con StatefulWidget y FutureBuilder
 - **Base de Datos Local** con SQLite
 
 ### Optimizaciones
+
 - **Tree-shaking** de iconos para reducir tamaño
 - **Split APK** por arquitectura para optimización
 - **Lazy Loading** de datos

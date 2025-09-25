@@ -56,7 +56,7 @@ class _PagosScreenState extends State<PagosScreen> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           gradient: LinearGradient(
-            colors: puedePagar 
+            colors: puedePagar
                 ? [Colors.green.shade600, Colors.green.shade400]
                 : [Colors.orange.shade600, Colors.orange.shade400],
           ),
@@ -76,8 +76,14 @@ class _PagosScreenState extends State<PagosScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildResumenItem('Efectivo', '\$${efectivoTotal.toStringAsFixed(0)}'),
-                _buildResumenItem('Deuda Total', '\$${deudaTotal.toStringAsFixed(0)}'),
+                _buildResumenItem(
+                  'Efectivo',
+                  '\$${efectivoTotal.toStringAsFixed(0)}',
+                ),
+                _buildResumenItem(
+                  'Deuda Total',
+                  '\$${deudaTotal.toStringAsFixed(0)}',
+                ),
                 _buildResumenItem(
                   'Estado',
                   puedePagar ? '✅ Suficiente' : '⚠️ Insuficiente',
@@ -104,10 +110,7 @@ class _PagosScreenState extends State<PagosScreen> {
         ),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withOpacity(0.8),
-            fontSize: 11,
-          ),
+          style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 11),
           textAlign: TextAlign.center,
         ),
       ],
@@ -157,19 +160,20 @@ class _PagosScreenState extends State<PagosScreen> {
 
   Widget _buildTarjetaCard(Tarjeta tarjeta) {
     final tieneDeuda = tarjeta.saldoActual > 0;
-    final puedePagear = _finanzasService.dineroDisponibleDebito >= tarjeta.saldoActual;
-    final porcentajeUso = tarjeta.limiteCredito > 0 
+    final puedePagear =
+        _finanzasService.dineroDisponibleDebito >= tarjeta.saldoActual;
+    final porcentajeUso = tarjeta.limiteCredito > 0
         ? (tarjeta.saldoActual / tarjeta.limiteCredito * 100).clamp(0, 100)
         : 0.0;
 
     return Card(
-      color: tieneDeuda 
+      color: tieneDeuda
           ? (puedePagear ? Colors.blue.shade50 : Colors.red.shade50)
           : Colors.green.shade50,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: tieneDeuda 
+          color: tieneDeuda
               ? (puedePagear ? Colors.blue.shade300 : Colors.red.shade300)
               : Colors.green.shade300,
           width: 1,
@@ -227,10 +231,10 @@ class _PagosScreenState extends State<PagosScreen> {
                 ),
               ],
             ),
-            
+
             if (tieneDeuda) ...[
               const SizedBox(height: 15),
-              
+
               // Barra de progreso del uso
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,22 +251,27 @@ class _PagosScreenState extends State<PagosScreen> {
                     value: porcentajeUso / 100,
                     backgroundColor: Colors.grey.shade300,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      porcentajeUso > 80 ? Colors.red : 
-                      porcentajeUso > 60 ? Colors.orange : Colors.blue,
+                      porcentajeUso > 80
+                          ? Colors.red
+                          : porcentajeUso > 60
+                          ? Colors.orange
+                          : Colors.blue,
                     ),
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 15),
-              
+
               // Botones de acción
               Row(
                 children: [
                   Expanded(
                     flex: 2,
                     child: ElevatedButton.icon(
-                      onPressed: puedePagear ? () => _pagarCompleto(tarjeta) : null,
+                      onPressed: puedePagear
+                          ? () => _pagarCompleto(tarjeta)
+                          : null,
                       icon: const Icon(Icons.payment, size: 16),
                       label: const Text('Pagar Todo'),
                       style: ElevatedButton.styleFrom(
@@ -318,10 +327,10 @@ class _PagosScreenState extends State<PagosScreen> {
   String _obtenerDiaPago(Tarjeta tarjeta) {
     final hoy = DateTime.now();
     final proximoPago = DateTime(hoy.year, hoy.month, tarjeta.diaPago);
-    final pagoFinal = proximoPago.isBefore(hoy) 
+    final pagoFinal = proximoPago.isBefore(hoy)
         ? DateTime(hoy.year, hoy.month + 1, tarjeta.diaPago)
         : proximoPago;
-    
+
     final dias = pagoFinal.difference(hoy).inDays;
     return dias == 0 ? 'Hoy' : 'En $dias días';
   }
@@ -359,7 +368,7 @@ class _PagosScreenState extends State<PagosScreen> {
 
     if (confirmar == true) {
       final exito = await _finanzasService.pagarTarjetaAutomatico(tarjeta.id);
-      
+
       if (exito) {
         setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
@@ -381,7 +390,7 @@ class _PagosScreenState extends State<PagosScreen> {
 
   Future<void> _pagarParcial(Tarjeta tarjeta) async {
     final controlador = TextEditingController();
-    
+
     final montoPago = await showDialog<double>(
       context: context,
       builder: (context) => AlertDialog(
@@ -391,7 +400,9 @@ class _PagosScreenState extends State<PagosScreen> {
           children: [
             Text('Tarjeta: ${tarjeta.nombre}'),
             Text('Deuda actual: \$${tarjeta.saldoActual.toStringAsFixed(0)}'),
-            Text('Efectivo disponible: \$${_finanzasService.dineroDisponibleDebito.toStringAsFixed(0)}'),
+            Text(
+              'Efectivo disponible: \$${_finanzasService.dineroDisponibleDebito.toStringAsFixed(0)}',
+            ),
             const SizedBox(height: 15),
             TextField(
               controller: controlador,
@@ -431,13 +442,18 @@ class _PagosScreenState extends State<PagosScreen> {
         return;
       }
 
-      final exito = await _finanzasService.pagarTarjetaAutomatico(tarjeta.id, montoPago: montoPago);
-      
+      final exito = await _finanzasService.pagarTarjetaAutomatico(
+        tarjeta.id,
+        montoPago: montoPago,
+      );
+
       if (exito) {
         setState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('✅ Pago de \$${montoPago.toStringAsFixed(0)} realizado'),
+            content: Text(
+              '✅ Pago de \$${montoPago.toStringAsFixed(0)} realizado',
+            ),
             backgroundColor: Colors.green,
           ),
         );

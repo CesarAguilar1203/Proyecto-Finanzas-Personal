@@ -13,7 +13,8 @@ class RecordatoriosScreen extends StatefulWidget {
 class _RecordatoriosScreenState extends State<RecordatoriosScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final FinanzasService _service = FinanzasService(); // Usar la instancia singleton
+  final FinanzasService _service =
+      FinanzasService(); // Usar la instancia singleton
 
   @override
   void initState() {
@@ -50,17 +51,19 @@ class _RecordatoriosScreenState extends State<RecordatoriosScreen>
         future: _service.ensureInitialized(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
-          
+
           if (snapshot.hasError) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline, size: 80, color: Colors.red.shade300),
+                  Icon(
+                    Icons.error_outline,
+                    size: 80,
+                    color: Colors.red.shade300,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Error al cargar recordatorios',
@@ -429,10 +432,11 @@ class _RecordatoriosScreenState extends State<RecordatoriosScreen>
         builder: (context) => const AgregarRecordatorioScreen(),
       ),
     );
-    
+
     // Refrescar la pantalla si se agregó un recordatorio
     if (resultado == true || mounted) {
-      await _service.ensureInitialized(); // Asegurar que los datos están actualizados
+      await _service
+          .ensureInitialized(); // Asegurar que los datos están actualizados
       setState(() {}); // Refrescar la UI
     }
   }

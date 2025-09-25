@@ -33,7 +33,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const ConfiguracionesScreen()),
+                MaterialPageRoute(
+                  builder: (context) => const ConfiguracionesScreen(),
+                ),
               );
             },
           ),
@@ -246,10 +248,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             label: 'Tarjetas',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.receipt), label: 'Gastos'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.payment),
-            label: 'Pagos',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.payment), label: 'Pagos'),
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications),
             label: 'Recordatorios',

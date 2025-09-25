@@ -36,7 +36,8 @@ class Pago {
 
   // Verificar si el pago está vencido
   bool get estaVencido {
-    return DateTime.now().isAfter(fechaVencimiento) && estado == EstadoPago.pendiente;
+    return DateTime.now().isAfter(fechaVencimiento) &&
+        estado == EstadoPago.pendiente;
   }
 
   // Verificar si es tiempo de hacer el corte

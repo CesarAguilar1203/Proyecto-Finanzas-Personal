@@ -135,11 +135,13 @@ class Deuda {
       montoActual: (map['montoActual'] ?? 0.0).toDouble(),
       tasaInteresMensual: (map['tasaInteresMensual'] ?? 0.0).toDouble(),
       pagoMinimo: (map['pagoMinimo'] ?? 0.0).toDouble(),
-      fechaVencimiento:
-          DateTime.fromMillisecondsSinceEpoch(map['fechaVencimiento'] ?? 0),
+      fechaVencimiento: DateTime.fromMillisecondsSinceEpoch(
+        map['fechaVencimiento'] ?? 0,
+      ),
       entidad: map['entidad'],
       notas: map['notas'],
-      historialPagos: (map['historialPagos'] as List<dynamic>?)
+      historialPagos:
+          (map['historialPagos'] as List<dynamic>?)
               ?.map((pago) => PagoDeuda.fromMap(pago))
               .toList() ??
           [],

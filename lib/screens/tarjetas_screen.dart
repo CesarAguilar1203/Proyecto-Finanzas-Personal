@@ -105,9 +105,9 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
               end: Alignment.bottomRight,
             ),
           ),
-          child: tarjeta.tipo == TipoTarjeta.debito 
-            ? _buildDebitoCard(tarjeta) 
-            : _buildCreditoCard(tarjeta),
+          child: tarjeta.tipo == TipoTarjeta.debito
+              ? _buildDebitoCard(tarjeta)
+              : _buildCreditoCard(tarjeta),
         ),
       ),
     );
@@ -141,7 +141,10 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.green.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(10),
@@ -196,15 +199,13 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: tarjeta.saldoActual > 0 
-                ? Colors.green.withOpacity(0.3)
-                : Colors.red.withOpacity(0.3),
+              color: tarjeta.saldoActual > 0
+                  ? Colors.green.withOpacity(0.3)
+                  : Colors.red.withOpacity(0.3),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Text(
-              tarjeta.saldoActual > 0 
-                ? '✓ Fondos Disponibles'
-                : '⚠ Sin Fondos',
+              tarjeta.saldoActual > 0 ? '✓ Fondos Disponibles' : '⚠ Sin Fondos',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
@@ -245,7 +246,10 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.blue.withOpacity(0.3),
                     borderRadius: BorderRadius.circular(10),
@@ -345,10 +349,7 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
             const Spacer(),
             if (tarjeta.cercaDelLimite)
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Colors.red.shade300,
                   borderRadius: BorderRadius.circular(12),
@@ -733,7 +734,7 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
   // Método para recargar dinero en tarjetas de débito
   void _recargarTarjeta(Tarjeta tarjeta) {
     Navigator.pop(context); // Cerrar modal
-    
+
     showDialog(
       context: context,
       builder: (context) => _DialogoRecargarTarjeta(
@@ -748,7 +749,7 @@ class _TarjetasScreenState extends State<TarjetasScreen> {
   // Método para hacer compras con tarjetas de débito
   void _hacerCompra(Tarjeta tarjeta) {
     Navigator.pop(context); // Cerrar modal
-    
+
     showDialog(
       context: context,
       builder: (context) => _DialogoHacerCompra(
@@ -772,7 +773,8 @@ class _DialogoRecargarTarjeta extends StatefulWidget {
   });
 
   @override
-  State<_DialogoRecargarTarjeta> createState() => _DialogoRecargarTarjetaState();
+  State<_DialogoRecargarTarjeta> createState() =>
+      _DialogoRecargarTarjetaState();
 }
 
 class _DialogoRecargarTarjetaState extends State<_DialogoRecargarTarjeta> {
@@ -787,7 +789,9 @@ class _DialogoRecargarTarjetaState extends State<_DialogoRecargarTarjeta> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Saldo actual: \$${widget.tarjeta.saldoActual.toStringAsFixed(0)}'),
+          Text(
+            'Saldo actual: \$${widget.tarjeta.saldoActual.toStringAsFixed(0)}',
+          ),
           const SizedBox(height: 15),
           TextField(
             controller: _montoController,
@@ -820,7 +824,7 @@ class _DialogoRecargarTarjetaState extends State<_DialogoRecargarTarjeta> {
 
   void _recargar() async {
     final monto = double.tryParse(_montoController.text);
-    
+
     if (monto == null || monto <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -846,22 +850,21 @@ class _DialogoRecargarTarjetaState extends State<_DialogoRecargarTarjeta> {
       );
 
       await _finanzasService.actualizarTarjeta(tarjetaActualizada);
-      
+
       Navigator.of(context).pop();
       widget.onRecargaRealizada();
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ \$${monto.toStringAsFixed(0)} agregados a ${widget.tarjeta.nombre}'),
+          content: Text(
+            '✅ \$${monto.toStringAsFixed(0)} agregados a ${widget.tarjeta.nombre}',
+          ),
           backgroundColor: Colors.green,
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
       );
     }
   }
@@ -900,7 +903,9 @@ class _DialogoHacerCompraState extends State<_DialogoHacerCompra> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Dinero disponible: \$${widget.tarjeta.saldoActual.toStringAsFixed(0)}'),
+          Text(
+            'Dinero disponible: \$${widget.tarjeta.saldoActual.toStringAsFixed(0)}',
+          ),
           const SizedBox(height: 15),
           TextField(
             controller: _descripcionController,
@@ -943,7 +948,7 @@ class _DialogoHacerCompraState extends State<_DialogoHacerCompra> {
   void _realizarCompra() async {
     final monto = double.tryParse(_montoController.text);
     final descripcion = _descripcionController.text.trim();
-    
+
     if (monto == null || monto <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -989,22 +994,21 @@ class _DialogoHacerCompraState extends State<_DialogoHacerCompra> {
       );
 
       await _finanzasService.actualizarTarjeta(tarjetaActualizada);
-      
+
       Navigator.of(context).pop();
       widget.onCompraRealizada();
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('✅ Compra realizada: $descripcion - \$${monto.toStringAsFixed(0)}'),
+          content: Text(
+            '✅ Compra realizada: $descripcion - \$${monto.toStringAsFixed(0)}',
+          ),
           backgroundColor: Colors.green,
         ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
       );
     }
   }
